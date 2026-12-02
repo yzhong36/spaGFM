@@ -72,9 +72,11 @@ def mask_patterns(
         # Mask positions with -1
         patterns = patterns.masked_fill(~mask, -1)
     elif mode == 'random':
-        # Generate random node indices between 0 and n-1
+        # Replace with a random cell from the batch. Features are laid out one row
+        # per walk step ([h, n, k] flattened), so batch cell i sits at row i * k
+        # (step 0 of its first walk).
         n = patterns.size(1)
-        random_indices = torch.randint_like(patterns, 0, n)
+        random_indices = torch.randint_like(patterns, 0, n) * patterns.size(2)
         # Replace masked positions with random indices
         patterns = torch.where(mask, patterns, random_indices)
     else:
