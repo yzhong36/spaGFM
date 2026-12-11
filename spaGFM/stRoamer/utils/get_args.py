@@ -105,6 +105,8 @@ def get_default_pretraining_args():
     parser.add_argument("--eval_batch_size", type=int, default=256)
     parser.add_argument("--eval_split", type=str, default="low")
     parser.add_argument("--eval_split_repeat", type=int, default=10)
+    parser.add_argument("--eval_split_n_regions", type=int, default=6)  # for --eval_split fov_group
+    parser.add_argument("--eval_split_buffer_hops", type=int, default=48)  # for --eval_split fov_group
     parser.add_argument("--eval_seed", type=int, default=2025)
     parser.add_argument("--eval_metric", type=str, default="f1_macro")
     parser.add_argument("--min-label-ratio", type=float, default=0.01)

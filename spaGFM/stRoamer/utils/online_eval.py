@@ -100,11 +100,11 @@ def build_eval_patterns(eval_graph, eval_params):
             torch.cuda.set_rng_state_all(cuda_rng_states)
 
 
-def build_eval_splits(eval_graph, split_name, split_repeat, seed):
+def build_eval_splits(eval_graph, split_name, split_repeat, seed, **split_kwargs):
     cpu_rng_state = torch.random.get_rng_state()
     try:
         torch.manual_seed(seed)
-        return [get_split(eval_graph, split_name) for _ in range(max(int(split_repeat), 1))]
+        return [get_split(eval_graph, split_name, **split_kwargs) for _ in range(max(int(split_repeat), 1))]
     finally:
         torch.random.set_rng_state(cpu_rng_state)
 
@@ -181,11 +181,25 @@ def build_online_eval_state(params, device, logger: logging.Logger | None = None
                 min_label_count=min_label_count,
                 logger=active_logger,
             )
-        split_graph = SimpleNamespace(num_nodes=int(target_y.size(0)))
+        if eval_split == "fov_group":
+            # Regions are drawn on the whole graph, then restricted to the cells kept by the label filter.
+            splits = build_eval_splits(
+                eval_graph,
+                eval_split,
+                eval_split_repeat,
+                eval_seed,
+                n_regions=params.get("eval_split_n_regions", 6),
+                buffer_hops=params.get("eval_split_buffer_hops", 48),
+            )
+            if keep_mask is not None:
+                splits = [{name: mask[keep_mask] for name, mask in split.items()} for split in splits]
+        else:
+            split_graph = SimpleNamespace(num_nodes=int(target_y.size(0)))
+            splits = build_eval_splits(split_graph, eval_split, eval_split_repeat, eval_seed)
         eval_targets[label] = {
             "y": target_y,
             "keep_mask": keep_mask,
-            "splits": build_eval_splits(split_graph, eval_split, eval_split_repeat, eval_seed),
+            "splits": splits,
         }
 
     if is_regression_metric(eval_metric) and min_label_ratio > 0:

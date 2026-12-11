@@ -59,6 +59,11 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
         help="adata.obs coordinate columns used if --spatial-key is unavailable.",
     )
     parser.add_argument(
+        "--fov-key",
+        default=None,
+        help="adata.obs column with the FOV id of every cell; stores graph.fov and graph.pos for the fov_group split.",
+    )
+    parser.add_argument(
         "--threshold",
         type=float,
         default=0.99,
@@ -149,6 +154,7 @@ def build_graph_from_adata(
     coord_keys: tuple[str, str],
     threshold: float,
     unassigned_label: str,
+    fov_key: str | None = None,
 ):
     if label_key not in adata.obs:
         raise KeyError(f"adata.obs is missing label key: {label_key}")
@@ -172,6 +178,9 @@ def build_graph_from_adata(
     )
     graph.source_label_key = label_key
     graph.source_repr_key = repr_key
+    if fov_key is not None:
+        graph.fov = torch.tensor(pd.factorize(adata.obs[fov_key])[0], dtype=torch.long)
+        graph.pos = torch.tensor(coords, dtype=torch.float)
     return graph
 
 
@@ -200,6 +209,7 @@ def main(args: list[str] | None = None) -> None:
             coord_keys=tuple(parsed.coord_keys),
             threshold=parsed.threshold,
             unassigned_label=parsed.unassigned_label,
+            fov_key=parsed.fov_key,
         )
         out_path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(graph, out_path)

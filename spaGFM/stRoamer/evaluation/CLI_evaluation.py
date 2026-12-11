@@ -75,7 +75,22 @@ def parse_args(args=None) -> argparse.Namespace:
         "--split",
         type=str,
         default="low",
-        help="Split strategy passed to get_split",
+        help=(
+            "Split strategy passed to get_split: low, median, high, very_high (random cells) or "
+            "fov_group (held-out groups of FOVs; the graphs need fov, pos and edge_index)"
+        ),
+    )
+    parser.add_argument(
+        "--split-n-regions",
+        type=int,
+        default=6,
+        help="Number of FOV regions for --split fov_group",
+    )
+    parser.add_argument(
+        "--split-buffer-hops",
+        type=int,
+        default=48,
+        help="For --split fov_group: drop training/validation cells within this many graph hops of a test cell",
     )
     parser.add_argument(
         "--split-repeat",
@@ -438,6 +453,16 @@ def run_step_evaluation(
             set_seed(args.seed)
             if args.method == "kmeans_node":
                 splits = []
+            elif args.split == "fov_group":
+                # Regions are drawn on the whole graph, then restricted to the cells kept by the label filter.
+                keep = torch.ones(test_graph.y.size(0), dtype=torch.bool)
+                if labels.size(0) != keep.size(0):
+                    keep = torch.isin(test_graph.y.reshape(-1), torch.unique(labels))
+                splits = [
+                    get_split(test_graph, args.split, n_regions=args.split_n_regions, buffer_hops=args.split_buffer_hops)
+                    for _ in range(args.split_repeat)
+                ]
+                splits = [{name: mask[keep] for name, mask in split.items()} for split in splits]
             else:
                 split_graph = SimpleNamespace(num_nodes=int(labels.size(0)))
                 splits = [get_split(split_graph, args.split) for _ in range(args.split_repeat)]
