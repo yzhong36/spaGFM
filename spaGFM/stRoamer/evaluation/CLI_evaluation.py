@@ -27,7 +27,11 @@ import torch
 
 
 from spaGFM.stRoamer.utils.data_split import get_split
-from spaGFM.stRoamer.utils.eval_filter import filter_low_abundance_labels, is_regression_metric
+from spaGFM.stRoamer.utils.eval_filter import (
+    filter_low_abundance_labels,
+    filter_split_labels,
+    is_regression_metric,
+)
 from spaGFM.stRoamer.utils.helper import set_seed
 from spaGFM.stRoamer.utils.metric_eval import normalize_metric_names
 from spaGFM.stRoamer.utils.model_downstream import kmeans_node, knn_node, linear_probe_node
@@ -83,7 +87,7 @@ def parse_args(args=None) -> argparse.Namespace:
     parser.add_argument(
         "--split-n-regions",
         type=int,
-        default=6,
+        default=4,
         help="Number of FOV regions for --split fov_group",
     )
     parser.add_argument(
@@ -463,6 +467,17 @@ def run_step_evaluation(
                     for _ in range(args.split_repeat)
                 ]
                 splits = [{name: mask[keep] for name, mask in split.items()} for split in splits]
+                if not is_regression_metric(primary_metric):
+                    # A label can be missing from the training regions: apply the low-abundance rule per split.
+                    splits = [
+                        filter_split_labels(split, labels, args.min_label_ratio, args.min_label_count)
+                        for split in splits
+                    ]
+                    logger.info(
+                        "%s | split=fov_group | labels scored per split: %s",
+                        dataset_name,
+                        [int(torch.unique(labels[split["test"]]).numel()) for split in splits],
+                    )
             else:
                 split_graph = SimpleNamespace(num_nodes=int(labels.size(0)))
                 splits = [get_split(split_graph, args.split) for _ in range(args.split_repeat)]

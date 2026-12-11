@@ -47,12 +47,12 @@ def idx2mask(idx, num_instances):
     return mask
 
 
-def fov_group_split(fov, coords, edge_index, n_regions=6, buffer_hops=48, seed=None):
+def fov_group_split(fov, coords, edge_index, n_regions=4, buffer_hops=48, seed=None):
     """Held-out region split: whole groups of neighbouring FOVs are held out.
 
-    The FOVs are grouped into n_regions contiguous regions by k-means on the FOV centroids. One third
-    of the regions is the test set, one sixth the validation set and the rest the training set
-    (6 regions: 2 / 1 / 3). Training and validation cells within buffer_hops graph hops of a test cell
+    The FOVs are grouped into n_regions contiguous regions by k-means on the FOV centroids. About one
+    third of the regions is the test set, one sixth (at least one) the validation set and the rest the
+    training set (4 regions: 1 / 1 / 2). Training and validation cells within buffer_hops graph hops of a test cell
     are dropped (they are in no mask), so that the walks of a training cell and of a test cell do not
     visit the same cells.
 

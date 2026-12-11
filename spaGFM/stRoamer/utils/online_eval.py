@@ -9,7 +9,7 @@ import wandb
 from torch.amp import autocast
 
 from spaGFM.stRoamer.utils.data_split import get_split
-from spaGFM.stRoamer.utils.eval_filter import is_regression_metric, prepare_filtered_labels
+from spaGFM.stRoamer.utils.eval_filter import filter_split_labels, is_regression_metric, prepare_filtered_labels
 from spaGFM.stRoamer.utils.model_downstream import knn_node, linear_probe_node
 from spaGFM.stRoamer.utils.rw_sampler import get_patterns
 
@@ -188,11 +188,16 @@ def build_online_eval_state(params, device, logger: logging.Logger | None = None
                 eval_split,
                 eval_split_repeat,
                 eval_seed,
-                n_regions=params.get("eval_split_n_regions", 6),
+                n_regions=params.get("eval_split_n_regions", 4),
                 buffer_hops=params.get("eval_split_buffer_hops", 48),
             )
             if keep_mask is not None:
                 splits = [{name: mask[keep_mask] for name, mask in split.items()} for split in splits]
+            if not is_regression_metric(eval_metric):
+                # A label can be missing from the training regions: apply the low-abundance rule per split.
+                splits = [
+                    filter_split_labels(split, target_y, min_label_ratio, min_label_count) for split in splits
+                ]
         else:
             split_graph = SimpleNamespace(num_nodes=int(target_y.size(0)))
             splits = build_eval_splits(split_graph, eval_split, eval_split_repeat, eval_seed)

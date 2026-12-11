@@ -112,3 +112,24 @@ def filter_low_abundance_labels(
 
     filtered_embeddings = embeddings[keep_instance_mask]
     return filtered_embeddings, filtered_y
+
+
+def filter_split_labels(
+    split: dict[str, torch.Tensor],
+    y: torch.Tensor,
+    min_label_ratio: float,
+    min_label_count: int,
+) -> dict[str, torch.Tensor]:
+    """Low-abundance rule applied to the training cells of one split.
+
+    With held-out regions a label can be (almost) absent from the training regions; a probe cannot
+    learn it and it would be scored as a complete miss. Labels that fail the rule among the training
+    cells are taken out of the train, val and test masks of this split.
+    """
+    if min_label_ratio <= 0 or y.ndim != 1:
+        return split
+
+    train_labels, counts = torch.unique(y[split["train"]], return_counts=True)
+    too_few = (counts.float() / counts.sum() < min_label_ratio) & (counts < min_label_count)
+    learnable = torch.isin(y, train_labels[~too_few])
+    return {name: mask & learnable for name, mask in split.items()}
