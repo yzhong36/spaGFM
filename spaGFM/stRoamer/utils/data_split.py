@@ -5,6 +5,21 @@ from scipy.sparse.csgraph import dijkstra
 from sklearn.cluster import KMeans
 
 def get_split(graph, setting, **fov_group_kwargs):
+    """Split the nodes of a graph into training, validation and test sets.
+
+    Args:
+        graph: PyG ``Data`` object.
+        setting: Random node splits with the given train / validation / test
+            fractions: ``"low"`` (10 / 10 / 80 %), ``"median"`` (50 / 25 / 25 %),
+            ``"high"`` (60 / 20 / 20 %) or ``"very_high"`` (80 / 10 / 10 %).
+            ``"fov_group"`` holds out groups of neighboring FOVs instead, see
+            :func:`fov_group_split`; the graph then needs ``fov``, ``pos`` and
+            ``edge_index``.
+        **fov_group_kwargs: Passed to :func:`fov_group_split`.
+
+    Returns:
+        Dict with boolean node masks under ``"train"``, ``"val"`` and ``"test"``.
+    """
     if setting == 'fov_group':
         missing = [name for name in ('fov', 'pos', 'edge_index') if getattr(graph, name, None) is None]
         if missing:

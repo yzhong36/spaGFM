@@ -17,6 +17,22 @@ def normalize_metric_names(metric):
 
 
 def evaluate(pred, y, params=None, embeddings=None, metric_name=None):
+    """Compute one evaluation metric.
+
+    Args:
+        pred: Predictions (logits or labels) or, for clustering metrics, cluster
+            assignments.
+        y: Ground-truth targets.
+        params: Dict whose ``metric`` entry names the metric when ``metric_name``
+            is not given.
+        embeddings: Embeddings, needed for ``"silhouette"`` only.
+        metric_name: One of ``"acc"``, ``"acc_macro"``, ``"f1"``, ``"f1_macro"``,
+            ``"mcc"``, ``"ari"``, ``"nmi"``, ``"silhouette"``, ``"rmse"`` or
+            ``"mae"``.
+
+    Raises:
+        ValueError: If the metric is not supported.
+    """
     metric = metric_name or params['metric']
 
     if metric == 'acc':

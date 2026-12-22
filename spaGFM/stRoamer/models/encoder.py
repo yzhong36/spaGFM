@@ -4,6 +4,18 @@ import torch.nn as nn
 
 
 class Transformer_Encoder(nn.Module):
+    """Transformer encoder used for random walks, subgraphs and decoding.
+
+    Args:
+        params: Configuration dict with ``input_dim``, ``hidden_dim``,
+            ``n_heads``, ``n_layers`` and ``dropout``, plus three switches:
+            ``pre_projection`` (project the input to ``hidden_dim`` first),
+            ``simple_transformer`` (plain ``nn.TransformerEncoder`` instead of
+            layers that are each preceded by a ``LayerNorm`` and wrapped in an
+            extra residual connection) and ``duo_embedding``
+            (return the first-token and mean embeddings instead of the full
+            sequence).
+    """
     def __init__(self, params: dict[str, Any]) -> None:
         super(Transformer_Encoder, self).__init__()
         self.input_dim: int = params['input_dim']

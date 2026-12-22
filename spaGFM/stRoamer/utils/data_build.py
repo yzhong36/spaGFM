@@ -251,6 +251,16 @@ def _preprocess_adata(
     return adata_copy
 
 def build_delaunay_edge_index(adata, threshold=0.99):
+    """Connect neighboring cells with a filtered Delaunay triangulation.
+
+    Args:
+        adata: AnnData with coordinates in ``adata.obsm["spatial"]``.
+        threshold: Quantile of the log-normal distribution fitted to the edge
+            lengths; triangles with a longer edge are removed.
+
+    Returns:
+        Undirected ``edge_index`` tensor of shape ``[2, n_edges]``.
+    """
     spatial_coords = adata.obsm["spatial"]
     
     delaunay_obj = Delaunay(spatial_coords)
@@ -260,6 +270,17 @@ def build_delaunay_edge_index(adata, threshold=0.99):
 
 
 def build_delaunay_graph(adata, feature_key, threshold=0.99):
+    """Build a PyG graph from an AnnData with precomputed cell features.
+
+    Args:
+        adata: AnnData with coordinates in ``adata.obsm["spatial"]``.
+        feature_key: Key of ``adata.obsm`` with the node features.
+        threshold: Edge-length quantile passed to
+            :func:`build_delaunay_edge_index`.
+
+    Returns:
+        PyG ``Data`` object with ``x`` and ``edge_index``.
+    """
     edge_index = build_delaunay_edge_index(adata, threshold=threshold)
 
     pyg_data = pyg_obj(torch.tensor(adata.obsm[feature_key], dtype=torch.float), edge_index)
@@ -284,6 +305,51 @@ def initial_pyG_graph(adata, model_dir, gene_col,
                       counts_layer=None,
                       n_top_genes=5000,
                       species=None):
+    """Build the spaGFM input graph for one tissue section.
+
+    Embeds every cell with a single-cell foundation model, connects neighboring
+    cells with a Delaunay triangulation of their spatial coordinates, and stores
+    both in ``adata``.
+
+    Args:
+        adata: AnnData with one observation per cell. Spatial coordinates are
+            read from ``adata.obsm["spatial"]``; if that entry is missing it is
+            created from ``coord_x`` and ``coord_y``.
+        model_dir: Directory with the weights of the cell-feature model. The
+            path must contain ``scGPT`` or ``scConcept``, which selects the model.
+        gene_col: Column of ``adata.var`` with gene names. If the column does
+            not exist, it is created from ``adata.var_names``.
+        gene_col_case_sensitive: If False, gene names are converted to upper case.
+        batch_size: Batch size used to embed cells.
+        coord_x: Column of ``adata.obs`` with x coordinates. Only needed when
+            ``adata.obsm["spatial"]`` is missing.
+        coord_y: Column of ``adata.obs`` with y coordinates. Only needed when
+            ``adata.obsm["spatial"]`` is missing.
+        threshold: Quantile of the log-normal distribution fitted to the edge
+            lengths; triangles with a longer edge are removed.
+        preprocess: If True, filter cells and genes, normalize, log-transform and
+            select highly variable genes on a copy of ``adata`` before embedding.
+        min_counts: Minimum total counts per cell. Used when ``preprocess=True``.
+        min_cells: Minimum number of cells expressing a gene. Used when
+            ``preprocess=True``.
+        counts_layer: Layer with raw counts. Used when ``preprocess=True``;
+            defaults to ``layers["counts"]``, then ``layers["raw_counts"]``,
+            then ``adata.X``.
+        n_top_genes: Number of highly variable genes to keep. Used when
+            ``preprocess=True``; ``None`` keeps all genes.
+        species: Species used by scConcept to map gene names (default
+            ``"hsapiens"``). Ignored for scGPT.
+
+    Returns:
+        The AnnData with cell features in ``adata.obsm["X_scGPT"]`` or
+        ``adata.obsm["X_scConcept"]`` and the graph in ``adata.uns["pyG_graph"]``,
+        a dict with ``edge_index`` (array of shape ``[2, n_edges]``) and
+        ``x_key`` (the ``obsm`` key of the features).
+
+    Raises:
+        ValueError: If ``model_dir`` names neither scGPT nor scConcept, or if no
+            spatial coordinates are available.
+    """
     if preprocess:
         adata = _preprocess_adata(
             adata,

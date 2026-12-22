@@ -23,6 +23,25 @@ def build_training_data(adata_dir, save_dir,
                         n_top_genes=5000,
                         resume=False,
                         species=None):
+    """Convert a folder of ``.h5ad`` files into PyG graph files.
+
+    Runs :func:`~spaGFM.stRoamer.utils.data_build.initial_pyG_graph` on every
+    ``.h5ad`` file found under ``adata_dir`` (searched recursively) and saves
+    each graph as ``<file stem>.pt`` in ``save_dir``.
+
+    Args:
+        adata_dir: Folder with the input ``.h5ad`` files.
+        save_dir: Output folder for the ``.pt`` graphs. Created if needed.
+        resume: If True, skip files whose output already exists.
+
+    The remaining arguments are passed to
+    :func:`~spaGFM.stRoamer.utils.data_build.initial_pyG_graph`.
+
+    Raises:
+        FileNotFoundError: If ``adata_dir`` does not exist or holds no ``.h5ad``
+            file.
+        ValueError: If two input files share the same file stem.
+    """
 
     adata_root = Path(adata_dir)
     if not adata_root.exists():
