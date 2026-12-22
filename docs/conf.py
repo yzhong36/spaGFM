@@ -115,8 +115,8 @@ intersphinx_mapping = {
     "numpy": ("https://numpy.org/doc/stable", None),
     "torch": ("https://docs.pytorch.org/docs/stable", None),
     "torch_geometric": ("https://pytorch-geometric.readthedocs.io/en/latest", None),
-    "anndata": ("https://anndata.readthedocs.io/en/stable", None),
-    "scanpy": ("https://scanpy.readthedocs.io/en/stable", None),
+    "anndata": ("https://anndata.scverse.org/en/stable", None),
+    "scanpy": ("https://scanpy.scverse.org/en/stable", None),
 }
 intersphinx_timeout = 10
 
