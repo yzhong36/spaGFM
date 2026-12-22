@@ -2,6 +2,11 @@ import math
 from torch.optim.lr_scheduler import LambdaLR
 
 def get_scheduler(optimizer, params):
+    """Create the learning-rate scheduler named by ``params["scheduler"]``.
+
+    Supported names are ``"none"`` (returns ``None``), ``"inv_sqrt"``,
+    ``"cosine"`` and ``"warmup_stable"``.
+    """
     if params['scheduler'] == 'none':
         scheduler = None
     elif params['scheduler'] == 'inv_sqrt':

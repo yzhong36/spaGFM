@@ -6,6 +6,24 @@ import torch.nn as nn
 logger = logging.getLogger(__name__)
 
 class stRoamer_ft(stRoamer):
+    """spaGFM model with a prediction head for node-level fine-tuning.
+
+    Loads a checkpoint, pools the encoded random walks of each node and decodes
+    the pooled embedding into ``output_dim`` values. The random-walk encoder is
+    always frozen; the subgraph encoder is trained unless ``frozen_backbone``
+    is set.
+
+    Args:
+        model_file: Path to a pretrained checkpoint (``ft_params["mode"]`` is
+            ``"train"``) or to a fine-tuned checkpoint (any other mode; the
+            weights are then loaded strictly).
+        device: Device the model is moved to.
+        ft_params: Fine-tuning configuration with the keys ``mode``,
+            ``output_dim``, ``linear_decoder`` (linear layer if True, two-layer
+            MLP otherwise), ``frozen_backbone``, ``subgraph_cls_token`` and,
+            optionally, ``subgraph_pooling`` (``"attn"``, ``"mean"`` or
+            ``"cls"``).
+    """
     def __init__(self, model_file, device, ft_params, *args, **kwargs):
         
         logger.info(f'Loading model parameters from {model_file}')

@@ -36,6 +36,18 @@ def resolve_model_paths(model_pattern: str) -> List[str]:
 
 
 def load_checkpoint(path: str, device: torch.device, weights_only: bool = True) -> dict:
+    """Load a spaGFM checkpoint.
+
+    Args:
+        path: Path to a ``.pt`` checkpoint.
+        device: Device the tensors are mapped to.
+        weights_only: Passed to :func:`torch.load`. Keep the default unless the
+            checkpoint comes from a trusted source and needs full unpickling.
+
+    Returns:
+        Dict with the weights under ``model_state`` and the model configuration
+        under ``params``.
+    """
     if weights_only:
         try:
             return torch.load(path, map_location=device, weights_only=True)
@@ -62,6 +74,20 @@ def build_pyg_graph_from_h5ad_dict(
 
 
 def graph_from_h5ad(adata: Any, path: str = "<adata>") -> Data:
+    """Build the PyG graph stored in ``adata.uns["pyG_graph"]``.
+
+    Args:
+        adata: AnnData prepared with
+            :func:`~spaGFM.stRoamer.utils.data_build.initial_pyG_graph`.
+        path: Name of the input, used in error messages.
+
+    Returns:
+        PyG ``Data`` object with ``x`` and ``edge_index``.
+
+    Raises:
+        KeyError: If ``adata.uns["pyG_graph"]`` is missing.
+        TypeError: If ``adata.uns["pyG_graph"]`` is not a dict.
+    """
     if "pyG_graph" not in adata.uns:
         raise KeyError(f"{path} is missing adata.uns['pyG_graph']")
     if not isinstance(adata.uns["pyG_graph"], dict):

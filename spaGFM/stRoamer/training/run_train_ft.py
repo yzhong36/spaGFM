@@ -34,6 +34,33 @@ def _save_ft_checkpoint(save_file, epoch, model, optimizer):
 
 
 def run_ft(model_file, graph=None, ft_params=None, train_graph=None, val_graph=None, logger_override=None):
+    """Fine-tune a pretrained spaGFM model on a node-level task.
+
+    Checkpoints are written to ``ft_params["save_path"]``: ``epoch_<N>.pt``
+    every ``save_epoch_wise_size`` epochs and, when ``val_graph`` is given,
+    ``best_model.pt`` for the epoch with the best validation metric.
+
+    Args:
+        model_file: Path to the pretrained checkpoint.
+        graph: Training graph. Used when ``train_graph`` is not given.
+        ft_params: Fine-tuning configuration. Required keys: ``mode``
+            (``"train"``), ``task_type`` (``"classification"`` or
+            ``"regression"``), ``output_dim``, ``epochs``, ``lr``,
+            ``ft_batch_size``, ``device``, ``save_path``,
+            ``save_epoch_wise_size``, ``subgraph_cls_token``,
+            ``linear_decoder`` and ``frozen_backbone``. Optional keys:
+            ``subgraph_pooling`` (``"attn"``, ``"mean"`` or ``"cls"``),
+            ``walk_length`` and ``n_total_rw`` (default to the pretrained
+            values), ``use_amp``, ``amp_dtype`` and ``log_every_n_batches``.
+        train_graph: PyG ``Data`` object with node features ``x``,
+            ``edge_index`` and targets ``y``.
+        val_graph: Optional validation graph with the same attributes.
+        logger_override: Logger to use instead of the module logger.
+
+    Raises:
+        ValueError: If ``ft_params`` or the training graph is missing, or if
+            ``task_type`` is unknown.
+    """
     if ft_params is None:
         raise ValueError("ft_params must be provided.")
     if train_graph is None:

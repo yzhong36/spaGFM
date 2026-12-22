@@ -23,6 +23,20 @@ def _graph_x_from_adata(adata, graph_dict, path="<adata>"):
 
 
 def data_from_adata_pyg_graph(adata, graph_dict, path="<adata>"):
+    """Build a PyG ``Data`` object from an ``adata.uns["pyG_graph"]`` dict.
+
+    Args:
+        adata: AnnData the graph belongs to.
+        graph_dict: Dict with ``edge_index`` and either ``x`` (the node feature
+            matrix) or ``x_key`` (a key of ``adata.obsm`` holding it).
+        path: Name of the input, used in error messages.
+
+    Returns:
+        PyG ``Data`` object with float ``x`` and long ``edge_index``.
+
+    Raises:
+        KeyError: If ``edge_index`` or the node features are missing.
+    """
     if "edge_index" not in graph_dict:
         raise KeyError(f"{path} adata.uns['pyG_graph'] must contain 'edge_index'")
 
