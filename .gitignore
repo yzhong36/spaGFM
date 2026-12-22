@@ -19,6 +19,13 @@ dist/
 .DS_Store
 .vscode/
 
+# Documentation build (docs/conf.py copies the notebooks and figure in)
+docs/_build/
+docs/api/generated/
+docs/tutorials/notebooks/
+docs/_static/img/model.png
+docs/jupyter_execute/
+
 # Training artifacts
 wandb/
 *.pt

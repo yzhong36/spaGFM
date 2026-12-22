@@ -1,0 +1,8 @@
+# Build requirements for the documentation site.
+# The package's heavy runtime dependencies are mocked in conf.py, so nothing
+# else is needed (no PyTorch, no GPU).
+sphinx>=7.4
+sphinx-book-theme>=1.1
+myst-nb>=1.1
+sphinx-design>=0.6
+sphinx-copybutton>=0.5

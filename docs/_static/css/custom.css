@@ -1,0 +1,78 @@
+/* spaGFM docs: small adjustments on top of sphinx-book-theme. */
+
+html[data-theme="light"] {
+  --pst-color-primary: #0f766e;
+  --pst-color-secondary: #0f4c5c;
+  --pst-color-link: #0f766e;
+  --pst-color-link-hover: #0f4c5c;
+  --sd-color-primary: #0f766e;
+  --sd-color-primary-highlight: #0b5c56;
+}
+
+html[data-theme="dark"] {
+  --pst-color-primary: #2dd4bf;
+  --pst-color-secondary: #99f6e4;
+  --pst-color-link: #2dd4bf;
+  --pst-color-link-hover: #99f6e4;
+  --sd-color-primary: #2dd4bf;
+  --sd-color-primary-highlight: #5eead4;
+}
+
+/* Sidebar logo: mark and wordmark on one line. */
+.navbar-brand.logo {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+.navbar-brand.logo .logo__image {
+  height: 2.6rem;
+  width: auto;
+}
+.navbar-brand.logo .logo__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Landing page. */
+.landing-tagline {
+  font-size: 1.2rem;
+  color: var(--pst-color-text-muted);
+  margin-top: -0.4rem;
+}
+.landing-badges p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.sd-card .sd-card-title {
+  font-weight: 700;
+}
+.sd-card .sd-card-text {
+  color: var(--pst-color-text-muted);
+}
+
+/* The model figure has a transparent background; keep it legible in dark mode. */
+html[data-theme="dark"] img.model-figure {
+  background: #ffffff;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+
+/* Command-line reference tables. */
+table.cli-options {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.92rem;
+}
+table.cli-options th:first-child {
+  width: 36%;
+}
+table.cli-options th:last-child {
+  width: 16%;
+}
+table.cli-options td:first-child code,
+table.cli-options td:last-child code {
+  white-space: normal;
+  word-break: break-word;
+}
